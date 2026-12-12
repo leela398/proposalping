@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="navbar no-print">
+    <div class="container navbar-inner">
+      <a href="<%= currentUser ? '/app' : '/' %>" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>ProposalPing</span>
+      </a>
+      <nav class="nav-actions">
+        <% if (currentUser) { %>
+          <span class="nav-user"><%= currentUser.name %></span>
+          <a href="/app" class="btn btn-secondary btn-sm">Dashboard</a>
+          <form method="POST" action="/logout" style="display:inline;">
+            <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+          </form>
+        <% } else { %>
+          <a href="/login" class="btn btn-secondary btn-sm">Log in</a>
+          <a href="/signup" class="btn btn-primary btn-sm">Sign up</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+  <main class="page-main">

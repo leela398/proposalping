@@ -1,0 +1,13 @@
+<%- include('partials/header', { title: typeof title !== 'undefined' ? title : 'Error — ProposalPing' }) %>
+<div class="container-narrow">
+  <div class="card" style="text-align:center; padding:48px 24px;">
+    <h1 style="margin-top:0; font-size:2rem;"><%= typeof statusCode !== 'undefined' ? statusCode : 500 %> &mdash; Something went wrong</h1>
+    <p class="muted" style="max-width:480px; margin:0 auto 24px;">
+      <%= typeof message !== 'undefined' ? message : 'An unexpected error occurred. Please try again.' %>
+    </p>
+    <a href="<%= currentUser ? '/app' : '/' %>" class="btn btn-primary">
+      <%= currentUser ? 'Go to Dashboard' : 'Back to Home' %>
+    </a>
+  </div>
+</div>
+<%- include('partials/footer') %>

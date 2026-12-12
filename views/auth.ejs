@@ -1,0 +1,78 @@
+<%- include('partials/header', { title }) %>
+<div class="container">
+  <div class="card auth-card">
+    <h1 style="margin-top:0;"><%= mode === 'signup' ? 'Create your account' : 'Welcome back' %></h1>
+    <p class="muted" style="margin-top:0;">
+      <%= mode === 'signup'
+        ? 'Get your personal MCP link to connect Claude in seconds.'
+        : 'Log in to manage your proposals and MCP connector.' %>
+    </p>
+
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="<%= mode === 'signup' ? '/signup' : '/login' %>">
+      <% if (mode === 'signup') { %>
+        <div class="form-group">
+          <label for="name">Your name</label>
+          <input
+            class="form-control"
+            type="text"
+            id="name"
+            name="name"
+            required
+            minlength="2"
+            value="<%= values.name %>"
+            placeholder="e.g. Ananya Rao"
+          />
+        </div>
+      <% } %>
+
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <input
+          class="form-control"
+          type="email"
+          id="email"
+          name="email"
+          required
+          value="<%= values.email %>"
+          placeholder="you@studio.com"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          class="form-control"
+          type="password"
+          id="password"
+          name="password"
+          required
+          minlength="<%= mode === 'signup' ? 8 : 1 %>"
+          placeholder="<%= mode === 'signup' ? 'At least 8 characters' : 'Your password' %>"
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">
+        <%= mode === 'signup' ? 'Sign up' : 'Log in' %>
+      </button>
+    </form>
+
+    <% if (mode === 'login') { %>
+      <div class="alert alert-info" style="margin-top:18px; margin-bottom:0; font-size:0.86rem;">
+        <strong>Demo login:</strong> <code>demo@proposalping.app</code> / <code>Demo@12345</code>
+      </div>
+    <% } %>
+
+    <p class="muted" style="margin-top:18px; margin-bottom:0; font-size:0.9rem; text-align:center;">
+      <% if (mode === 'signup') { %>
+        Already have an account? <a href="/login">Log in</a>
+      <% } else { %>
+        New to ProposalPing? <a href="/signup">Create an account</a>
+      <% } %>
+    </p>
+  </div>
+</div>
+<%- include('partials/footer') %>

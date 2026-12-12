@@ -1,0 +1,44 @@
+<%- include('partials/header', { title }) %>
+<div class="container">
+  <section class="hero">
+    <span class="hero-pill">Built for Freelancers Using Claude</span>
+    <h1>Draft proposals with Claude. Track views &amp; get client sign-off.</h1>
+    <p>
+      Ask Claude to write your proposal and save it straight to ProposalPing over MCP.
+      Send one clean shareable link, see when your client opens it, and capture acceptance online.
+    </p>
+    <div class="hero-cta">
+      <% if (currentUser) { %>
+        <a href="/app" class="btn btn-primary">Open Dashboard</a>
+      <% } else { %>
+        <a href="/signup" class="btn btn-primary">Create Free Account</a>
+        <a href="/login" class="btn btn-secondary">Log In</a>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="steps-grid">
+    <div class="card">
+      <div class="step-num">1</div>
+      <h3>Connect Claude once</h3>
+      <p class="muted">
+        Copy your personal MCP URL from the ProposalPing dashboard into Claude &rarr; Settings &rarr; Connectors.
+      </p>
+    </div>
+    <div class="card">
+      <div class="step-num">2</div>
+      <h3>Draft &amp; save in chat</h3>
+      <p class="muted">
+        Tell Claude your client, scope, price, and timeline. Claude writes the proposal and saves it to your account.
+      </p>
+    </div>
+    <div class="card">
+      <div class="step-num">3</div>
+      <h3>Share, track &amp; close</h3>
+      <p class="muted">
+        Review or tweak anything in your dashboard, publish the link, track client views, and let clients accept in one click.
+      </p>
+    </div>
+  </section>
+</div>
+<%- include('partials/footer') %>

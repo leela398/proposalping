@@ -1,0 +1,126 @@
+<%- include('partials/header', { title }) %>
+<div class="container">
+  <% if (flash) { %>
+    <div class="alert alert-<%= flash.type %>"><%= flash.message %></div>
+  <% } %>
+
+  <div class="page-header">
+    <div>
+      <h1>Proposals</h1>
+      <p class="muted" style="margin:4px 0 0;">Manage proposals drafted by Claude or created manually.</p>
+    </div>
+    <a href="/app/proposals/new" class="btn btn-primary">+ New Proposal</a>
+  </div>
+
+  <section class="card connect-panel">
+    <div class="connect-grid">
+      <div>
+        <h2 style="margin:0 0 6px; font-size:1.15rem;">Connect Claude</h2>
+        <p class="muted" style="margin:0; font-size:0.9rem;">
+          Use this personal MCP URL to let Claude save, update, publish, and track proposals in your account.
+        </p>
+        <div class="mcp-url-box">
+          <input
+            id="mcp-url-input"
+            type="text"
+            readonly
+            class="form-control mcp-url-input"
+            value="<%= mcpUrl %>"
+            aria-label="Personal MCP URL"
+          />
+          <button type="button" class="btn btn-primary btn-sm" data-copy-target="mcp-url-input">
+            Copy URL
+          </button>
+          <form
+            method="POST"
+            action="/app/mcp-token/regenerate"
+            data-confirm="Regenerating your MCP token will disconnect any Claude connector using the old URL. Continue?"
+            style="display:inline;"
+          >
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="btn btn-secondary btn-sm">Regenerate token</button>
+          </form>
+        </div>
+      </div>
+
+      <div>
+        <strong style="font-size:0.9rem; display:block; margin-bottom:8px;">How to connect in 3 steps:</strong>
+        <ol class="connect-steps">
+          <li>Open <strong>Claude</strong> &rarr; <strong>Settings</strong> &rarr; <strong>Connectors</strong> &rarr; <strong>Add custom connector</strong>.</li>
+          <li>Paste your personal MCP URL shown on the left and save.</li>
+          <li>Ask Claude: <em>&ldquo;Write a proposal for a logo design for Bloom Cafe, &#8377;40,000, 2 weeks, and save it in ProposalPing.&rdquo;</em></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="filter-bar">
+    <a href="/app" class="filter-tab <%= activeStatus === 'all' ? 'active' : '' %>">
+      All (<%= counts.all %>)
+    </a>
+    <a href="/app?status=draft" class="filter-tab <%= activeStatus === 'draft' ? 'active' : '' %>">
+      Draft (<%= counts.draft %>)
+    </a>
+    <a href="/app?status=sent" class="filter-tab <%= activeStatus === 'sent' ? 'active' : '' %>">
+      Sent (<%= counts.sent %>)
+    </a>
+    <a href="/app?status=viewed" class="filter-tab <%= activeStatus === 'viewed' ? 'active' : '' %>">
+      Viewed (<%= counts.viewed %>)
+    </a>
+    <a href="/app?status=accepted" class="filter-tab <%= activeStatus === 'accepted' ? 'active' : '' %>">
+      Accepted (<%= counts.accepted %>)
+    </a>
+    <a href="/app?status=declined" class="filter-tab <%= activeStatus === 'declined' ? 'active' : '' %>">
+      Declined (<%= counts.declined %>)
+    </a>
+  </div>
+
+  <div class="card" style="padding:0;">
+    <% if (proposals.length === 0) { %>
+      <div style="padding:36px; text-align:center;">
+        <p class="muted" style="margin:0 0 12px;">No proposals match this filter yet.</p>
+        <a href="/app/proposals/new" class="btn btn-secondary btn-sm">Create one manually</a>
+      </div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Proposal</th>
+              <th>Client</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Views</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% proposals.forEach(function(p) { %>
+              <tr>
+                <td>
+                  <a href="/app/proposals/<%= p.id %>" style="font-weight:600;"><%= p.title %></a>
+                  <div class="muted" style="font-size:0.8rem;"><%= p.timeline %></div>
+                </td>
+                <td><%= p.client_name %></td>
+                <td><strong><%= formatMoney(p.price_amount, p.currency) %></strong></td>
+                <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+                <td><%= p.view_count %></td>
+                <td class="muted"><%= formatDate(p.created_at) %></td>
+                <td>
+                  <div class="action-bar">
+                    <a href="/app/proposals/<%= p.id %>" class="btn btn-secondary btn-sm">Edit</a>
+                    <% if (p.status !== 'draft') { %>
+                      <a href="/p/<%= p.slug %>" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Public</a>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>

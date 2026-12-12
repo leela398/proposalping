@@ -1,0 +1,13 @@
+<%- include('partials/header', { title: typeof title !== 'undefined' ? title : 'Not Found — ProposalPing' }) %>
+<div class="container-narrow">
+  <div class="card" style="text-align:center; padding:48px 24px;">
+    <h1 style="margin-top:0; font-size:2rem;">404 &mdash; Page Not Found</h1>
+    <p class="muted" style="max-width:460px; margin:0 auto 24px;">
+      This proposal or page doesn&rsquo;t exist, or it hasn&rsquo;t been published yet.
+    </p>
+    <a href="<%= currentUser ? '/app' : '/' %>" class="btn btn-primary">
+      <%= currentUser ? 'Go to Dashboard' : 'Back to Home' %>
+    </a>
+  </div>
+</div>
+<%- include('partials/footer') %>

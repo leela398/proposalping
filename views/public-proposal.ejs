@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="navbar no-print">
+    <div class="container-narrow navbar-inner">
+      <span class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>ProposalPing</span>
+      </span>
+      <div class="nav-actions">
+        <% if (isOwner) { %>
+          <a href="/app/proposals/<%= proposal.id %>" class="btn btn-secondary btn-sm">Back to Editor</a>
+        <% } %>
+        <button type="button" class="btn btn-secondary btn-sm" data-print-page="1">Print / Save PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container-narrow">
+      <% if (isOwner) { %>
+        <div class="alert alert-info no-print">
+          Previewing as proposal owner (<%= proposal.author_name %>). Your own views are not added to the view count.
+        </div>
+      <% } %>
+
+      <% if (proposal.status === 'accepted') { %>
+        <div class="alert alert-success">
+          <strong>Proposal Accepted</strong> &mdash; Accepted by
+          <strong><%= proposal.accepted_by_name %></strong> on
+          <%= formatDateTime(proposal.accepted_at) %>. This proposal is now locked and read-only.
+        </div>
+      <% } else if (proposal.status === 'declined') { %>
+        <div class="alert alert-error">
+          <strong>Proposal Declined</strong> &mdash; This proposal has been marked as declined and is now read-only.
+        </div>
+      <% } %>
+
+      <% if (actionError) { %>
+        <div class="alert alert-error no-print"><%= actionError %></div>
+      <% } %>
+
+      <article class="proposal-doc">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+          <div>
+            <div class="meta-label">Project Proposal</div>
+            <h1 style="margin:4px 0 6px; font-size:1.85rem; line-height:1.2;"><%= proposal.title %></h1>
+            <p class="muted" style="margin:0;">
+              Prepared for <strong><%= proposal.client_name %></strong>
+              <% if (proposal.client_email) { %> (<%= proposal.client_email %>)<% } %>
+            </p>
+          </div>
+          <span class="badge badge-<%= proposal.status %>"><%= proposal.status %></span>
+        </div>
+
+        <div class="proposal-meta-grid">
+          <div>
+            <div class="meta-label">Investment</div>
+            <div class="meta-value"><%= formatMoney(proposal.price_amount, proposal.currency) %></div>
+          </div>
+          <div>
+            <div class="meta-label">Estimated Timeline</div>
+            <div class="meta-value"><%= proposal.timeline %></div>
+          </div>
+          <div>
+            <div class="meta-label">Prepared By</div>
+            <div class="meta-value"><%= proposal.author_name %></div>
+          </div>
+        </div>
+
+        <section class="proposal-section">
+          <h2 class="section-title">Overview</h2>
+          <div class="markdown-body"><%- renderMultilineText(proposal.intro) %></div>
+        </section>
+
+        <section class="proposal-section">
+          <h2 class="section-title">Scope of Work</h2>
+          <div class="markdown-body"><%- renderSafeMarkdown(proposal.scope) %></div>
+        </section>
+
+        <section class="proposal-section">
+          <h2 class="section-title">Deliverables</h2>
+          <div class="markdown-body"><%- renderMultilineText(proposal.deliverables) %></div>
+        </section>
+
+        <% if (proposal.terms && proposal.terms.trim()) { %>
+          <section class="proposal-section">
+            <h2 class="section-title">Terms &amp; Payment</h2>
+            <div class="markdown-body"><%- renderMultilineText(proposal.terms) %></div>
+          </section>
+        <% } %>
+
+        <% if (proposal.status === 'sent' || proposal.status === 'viewed') { %>
+          <section class="accept-box no-print">
+            <h2 style="margin:0 0 6px; font-size:1.2rem;">Ready to move forward?</h2>
+            <p class="muted" style="margin:0 0 16px; font-size:0.92rem;">
+              Confirm your details below to accept this proposal for
+              <strong><%= formatMoney(proposal.price_amount, proposal.currency) %></strong>.
+            </p>
+
+            <form method="POST" action="/p/<%= proposal.slug %>/accept">
+              <div class="form-group">
+                <label for="accepted_by_name">Your Full Name</label>
+                <input
+                  class="form-control"
+                  id="accepted_by_name"
+                  name="accepted_by_name"
+                  required
+                  minlength="2"
+                  placeholder="Enter your full name"
+                />
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" name="confirm" required />
+                <span>
+                  I confirm that I have reviewed the scope, deliverables, timeline, and terms, and accept this proposal.
+                </span>
+              </label>
+
+              <button type="submit" class="btn btn-success">Accept Proposal</button>
+            </form>
+
+            <details style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
+              <summary class="muted" style="cursor:pointer; font-size:0.88rem;">Need to decline this proposal?</summary>
+              <form method="POST" action="/p/<%= proposal.slug %>/decline" style="margin-top:12px;">
+                <div class="form-group">
+                  <label for="decline-note">Optional note for <%= proposal.author_name %></label>
+                  <input
+                    class="form-control"
+                    id="decline-note"
+                    name="note"
+                    maxlength="500"
+                    placeholder="e.g. Budget or timing changed"
+                  />
+                </div>
+                <button type="submit" class="btn btn-danger btn-sm">Decline Proposal</button>
+              </form>
+            </details>
+          </section>
+        <% } %>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer no-print">
+    <div class="container-narrow">
+      Hosted with ProposalPing &middot; Last updated <%= formatDate(proposal.updated_at) %>
+    </div>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<%- include('partials/header', { title }) %>
+<div class="container">
+  <% if (flash) { %>
+    <div class="alert alert-<%= flash.type %>"><%= flash.message %></div>
+  <% } %>
+  <% if (error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <div class="page-header">
+    <div>
+      <a href="/app" class="muted" style="font-size:0.9rem;">&larr; Back to Dashboard</a>
+      <h1 style="margin-top:6px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span><%= proposal.title %></span>
+        <span class="badge badge-<%= proposal.status %>"><%= proposal.status %></span>
+      </h1>
+      <p class="muted" style="margin:4px 0 0; font-size:0.9rem;">
+        Views: <strong><%= proposal.view_count %></strong>
+        <% if (proposal.first_viewed_at) { %>
+          &middot; First viewed: <%= formatDateTime(proposal.first_viewed_at) %>
+        <% } %>
+        <% if (proposal.accepted_at) { %>
+          &middot; Accepted by <strong><%= proposal.accepted_by_name %></strong> on <%= formatDateTime(proposal.accepted_at) %>
+        <% } %>
+      </p>
+    </div>
+
+    <div class="action-bar">
+      <% if (proposal.status === 'draft') { %>
+        <form method="POST" action="/app/proposals/<%= proposal.id %>/publish" style="display:inline;">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit" class="btn btn-success">Publish Proposal</button>
+        </form>
+      <% } else if (proposal.status === 'sent' || proposal.status === 'viewed') { %>
+        <form method="POST" action="/app/proposals/<%= proposal.id %>/unpublish" style="display:inline;">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit" class="btn btn-secondary">Unpublish (Revert to Draft)</button>
+        </form>
+      <% } %>
+
+      <form
+        method="POST"
+        action="/app/proposals/<%= proposal.id %>/delete"
+        data-confirm="Permanently delete this proposal? This cannot be undone."
+        style="display:inline;"
+      >
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button type="submit" class="btn btn-danger">Delete</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px; padding:16px 20px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+      <div style="flex:1; min-width:240px;">
+        <div class="meta-label">Public Shareable Link</div>
+        <div class="mcp-url-box" style="margin:6px 0 0;">
+          <input
+            id="public-link-input"
+            type="text"
+            readonly
+            class="form-control mcp-url-input"
+            value="<%= publicUrl %>"
+            aria-label="Public proposal URL"
+          />
+          <button type="button" class="btn btn-secondary btn-sm" data-copy-target="public-link-input">
+            Copy public link
+          </button>
+          <% if (proposal.status !== 'draft') { %>
+            <a href="/p/<%= proposal.slug %>" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+              Open Public Page &nearr;
+            </a>
+          <% } else { %>
+            <span class="muted" style="font-size:0.85rem;">Draft (returns 404 until published)</span>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="editor-layout">
+    <div>
+      <div class="card">
+        <h2 style="margin-top:0; font-size:1.15rem;">Edit Proposal</h2>
+        <form id="proposal-edit-form" method="POST" action="/app/proposals/<%= proposal.id %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+          <div class="form-group">
+            <label for="title">Proposal Title</label>
+            <input class="form-control" id="title" name="title" required value="<%= proposal.title %>" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="client_name">Client Name</label>
+              <input class="form-control" id="client_name" name="client_name" required value="<%= proposal.client_name %>" />
+            </div>
+            <div class="form-group">
+              <label for="client_email">Client Email</label>
+              <input class="form-control" id="client_email" name="client_email" type="email" value="<%= proposal.client_email || '' %>" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="price_amount">Price Amount</label>
+              <input class="form-control" id="price_amount" name="price_amount" type="number" min="0" step="0.01" required value="<%= proposal.price_amount %>" />
+            </div>
+            <div class="form-group">
+              <label for="currency">Currency</label>
+              <input class="form-control" id="currency" name="currency" required value="<%= proposal.currency %>" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="timeline">Timeline</label>
+            <input class="form-control" id="timeline" name="timeline" required value="<%= proposal.timeline %>" />
+          </div>
+
+          <div class="form-group">
+            <label for="intro">Introduction</label>
+            <textarea class="form-control" id="intro" name="intro" rows="3" required><%= proposal.intro %></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="scope">Scope of Work</label>
+            <textarea class="form-control" id="scope" name="scope" rows="7" required><%= proposal.scope %></textarea>
+            <div class="form-hint">Markdown supported: # Headings, **bold**, *italic*, - bullet lists.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="deliverables">Deliverables</label>
+            <textarea class="form-control" id="deliverables" name="deliverables" rows="4" required><%= proposal.deliverables %></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="terms">Terms &amp; Payment Schedule</label>
+            <textarea class="form-control" id="terms" name="terms" rows="3"><%= proposal.terms %></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+      </div>
+
+      <div class="card" style="margin-top:24px;">
+        <h2 style="margin-top:0; font-size:1.1rem;">Activity Timeline</h2>
+        <% if (events.length === 0) { %>
+          <p class="muted" style="margin:0;">No events recorded yet.</p>
+        <% } else { %>
+          <ul class="timeline-list">
+            <% events.forEach(function(ev) { %>
+              <li class="timeline-item">
+                <div>
+                  <span class="badge badge-<%= ev.type === 'published' ? 'sent' : (ev.type === 'edited' || ev.type === 'created' ? 'draft' : ev.type) %>">
+                    <%= ev.type %>
+                  </span>
+                  <% if (ev.meta && ev.meta.accepted_by_name) { %>
+                    <span style="margin-left:6px;">by <strong><%= ev.meta.accepted_by_name %></strong></span>
+                  <% } else if (ev.meta && Array.isArray(ev.meta.fields)) { %>
+                    <span class="muted" style="margin-left:6px;">updated: <%= ev.meta.fields.join(', ') %></span>
+                  <% } else if (ev.meta && ev.meta.action) { %>
+                    <span class="muted" style="margin-left:6px;"><%= ev.meta.action %></span>
+                  <% } else if (ev.meta && ev.meta.note) { %>
+                    <span class="muted" style="margin-left:6px;">&ldquo;<%= ev.meta.note %>&rdquo;</span>
+                  <% } %>
+                </div>
+                <span class="muted" style="font-size:0.82rem; white-space:nowrap;">
+                  <%= formatDateTime(ev.created_at) %>
+                </span>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="position:sticky; top:82px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+          <h2 style="margin:0; font-size:1.1rem;">Live Public Preview</h2>
+          <span class="muted" style="font-size:0.8rem;">Updates as you type</span>
+        </div>
+
+        <article class="proposal-doc proposal-doc-compact" style="border:1px solid var(--border);">
+          <div class="meta-label">Proposal</div>
+          <h3 id="preview-title" style="margin:4px 0 4px; font-size:1.35rem;"><%= proposal.title %></h3>
+          <div class="muted" style="font-size:0.9rem;">
+            Prepared for <strong id="preview-client"><%= proposal.client_name %></strong>
+          </div>
+
+          <div class="proposal-meta-grid" style="margin:16px 0; padding:12px;">
+            <div>
+              <div class="meta-label">Investment</div>
+              <div class="meta-value" id="preview-price"><%= formatMoney(proposal.price_amount, proposal.currency) %></div>
+            </div>
+            <div>
+              <div class="meta-label">Timeline</div>
+              <div class="meta-value" id="preview-timeline"><%= proposal.timeline %></div>
+            </div>
+            <div>
+              <div class="meta-label">Prepared By</div>
+              <div class="meta-value"><%= currentUser.name %></div>
+            </div>
+          </div>
+
+          <div class="proposal-section">
+            <h2 class="section-title">Overview</h2>
+            <div class="markdown-body" id="preview-intro"><%- renderMultilineText(proposal.intro) %></div>
+          </div>
+
+          <div class="proposal-section">
+            <h2 class="section-title">Scope of Work</h2>
+            <div class="markdown-body" id="preview-scope"><%- renderSafeMarkdown(proposal.scope) %></div>
+          </div>
+
+          <div class="proposal-section">
+            <h2 class="section-title">Deliverables</h2>
+            <div class="markdown-body" id="preview-deliverables"><%- renderMultilineText(proposal.deliverables) %></div>
+          </div>
+
+          <div class="proposal-section">
+            <h2 class="section-title">Terms</h2>
+            <div class="markdown-body" id="preview-terms"><%- renderMultilineText(proposal.terms) %></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

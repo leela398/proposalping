@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: proposalping
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: proposalping-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      # BASE_URL automatically falls back to Render's RENDER_EXTERNAL_URL.
+      # Set BASE_URL and DEMO_MCP_TOKEN in the Render dashboard if you want custom values.
+
+databases:
+  - name: proposalping-db
+    plan: free
+    databaseName: proposalping
+    user: proposalping
