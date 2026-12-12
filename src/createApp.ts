@@ -4,6 +4,7 @@ import express, { Express, NextFunction, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import session from 'express-session';
 import helmet from 'helmet';
+import fs from 'node:fs';
 import path from 'node:path';
 import { Pool } from 'pg';
 import { AppConfig } from './config/env.js';
@@ -23,9 +24,16 @@ import { createPublicRouter } from './web/publicRouter.js';
 export function createApp(pool: Pool, config: AppConfig): Express {
   const app = express();
 
+  const viewsDir = fs.existsSync(path.join(process.cwd(), 'views'))
+    ? path.join(process.cwd(), 'views')
+    : path.resolve(__dirname, '../views');
+  const publicDir = fs.existsSync(path.join(process.cwd(), 'public'))
+    ? path.join(process.cwd(), 'public')
+    : path.resolve(__dirname, '../public');
+
   app.set('trust proxy', 1);
   app.set('view engine', 'ejs');
-  app.set('views', path.join(process.cwd(), 'views'));
+  app.set('views', viewsDir);
 
   app.locals.formatMoney = formatMoney;
   app.locals.formatDate = formatDate;
@@ -48,7 +56,7 @@ export function createApp(pool: Pool, config: AppConfig): Express {
     })
   );
 
-  app.use(express.static(path.join(process.cwd(), 'public')));
+  app.use(express.static(publicDir));
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
   app.use(cookieParser());

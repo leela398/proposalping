@@ -1,14 +1,8 @@
 {
   "version": 2,
   "functions": {
-    "api/index.ts": {
+    "src/app.ts": {
       "includeFiles": "{views,public}/**"
     }
-  },
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/index"
-    }
-  ]
+  }
 }

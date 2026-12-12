@@ -11,7 +11,7 @@ check_pattern() {
   local label="$1"
   local pattern="$2"
   local matches
-  matches=$(grep -rnE --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git --exclude=package-lock.json --exclude=check-no-ai.sh --exclude='*.md' "$pattern" package.json src views public scripts api 2>/dev/null || true)
+  matches=$(grep -rnE --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git --exclude=package-lock.json --exclude=check-no-ai.sh --exclude='*.md' "$pattern" package.json src views public scripts 2>/dev/null || true)
   if [ -n "$matches" ]; then
     echo "[FAIL] Found forbidden AI reference ($label):"
     echo "$matches"
