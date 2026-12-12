@@ -1,8 +1,8 @@
 import { loadConfig } from './config/env.js';
+import { createApp } from './createApp.js';
 import { runMigrations } from './db/migrate.js';
 import { closePool, initPool } from './db/pool.js';
 import { seedIfEmpty } from './db/seed.js';
-import { createApp } from './app.js';
 
 async function main() {
   const config = loadConfig();
