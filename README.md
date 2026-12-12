@@ -87,6 +87,21 @@ Claude does all the writing in chat, then calls ProposalPing's MCP server to sav
 
 ---
 
+## Deploying to Vercel (Free, No Credit Card Required)
+
+Vercel hosts ProposalPing's Express app and stateless MCP endpoint over HTTPS with **no credit card required** and **no 15-minute spin-down**, paired with your free **Neon** PostgreSQL database:
+
+1. Push this repo to GitHub (already configured via `api/index.ts` and `vercel.json`).
+2. Go to [vercel.com/new](https://vercel.com/new), import your `proposalping` GitHub repo.
+3. Add these **Environment Variables** in Vercel:
+   - `DATABASE_URL` = your Neon PostgreSQL connection string
+   - `SESSION_SECRET` = a long random secret string
+   - `DEMO_MCP_TOKEN` = `demo_proposalping_mcp_token_32chars_01` (or your own 32+ char token)
+   - `NODE_ENV` = `production`
+4. Click **Deploy**. Once live, add `BASE_URL=https://<your-project>.vercel.app` in **Project Settings → Environment Variables** and redeploy so generated share links use your production domain.
+
+---
+
 ## Deploying to Render (HTTPS)
 
 1. Push this repository to **GitHub**.
